@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umusa Christmas Studio</title>
+<meta name="description" content="Send a little Christmas magic. Add your favourite photo, write a blessing, and share your Umusa Christmas card.">
+<meta name="theme-color" content="#080b16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080b16'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='26' font-weight='700' text-anchor='middle' fill='%23eef1fb'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Bodoni+Moda:opsz,wght@6..96,600&family=Cinzel:wght@400&family=Cormorant+Garamond:ital,wght@1,600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700;800&family=Kaushan+Script&family=Mountains+of+Christmas:wght@700&family=Pacifico&family=Pinyon+Script&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================== WELCOME ============================== -->
+  <section class="screen is-active" id="screen-welcome" aria-label="Welcome">
+    <header class="site-header site-header--welcome">
+      <div class="header-inner">
+        <a class="wordmark" href="#" data-go="welcome">UMUSA</a>
+        <span class="badge-holiday">HOLIDAY STUDIO</span>
+      </div>
+    </header>
+
+    <main class="welcome">
+      <div class="welcome-stage">
+        <div class="welcome-copy">
+          <p class="eyebrow"><span class="eyebrow-star" aria-hidden="true">✦</span><span class="eyebrow-text">THE UMUSA CHRISTMAS STUDIO</span><span class="eyebrow-text-mobile">UMUSA CHRISTMAS STUDIO</span></p>
+          <h1 class="welcome-title">
+            <span class="welcome-title__script">Send a little</span>
+            <span class="welcome-title__gradient">Christmas magic.</span>
+          </h1>
+          <p class="welcome-lede">With blessings and prayers from Umusa, wishing you all a merry Christmas and a happy new year.</p>
+          <button class="btn btn--primary btn--welcome" type="button" data-go="studio">Create your card <span aria-hidden="true">→</span></button>
+          <p class="welcome-note">Your photo stays on your device.</p>
+        </div>
+
+        <div class="showcase" aria-hidden="true">
+          <div class="showcase-halo"></div>
+          <img class="orbit orbit--1" src="assets/orbit-hairline.svg" alt="">
+          <img class="orbit orbit--2" src="assets/orbit-hairline.svg" alt="">
+          <img class="orbit orbit--3" src="assets/orbit-hairline.svg" alt="">
+          <img class="spark spark--1" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--2" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--3" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--4" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--5" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--6" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--7" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--8" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--9" src="assets/orbit-light.svg" alt="">
+          <img class="spark spark--10" src="assets/orbit-light.svg" alt="">
+          <div class="hero-card hero-card--minimal"><div class="hero-card__turn" data-card-mount="hero-minimal"></div></div>
+          <div class="hero-card hero-card--snow"><div class="hero-card__turn" data-card-mount="hero-snow"></div></div>
+          <div class="hero-card hero-card--festive" data-card-mount="hero-festive"></div>
+          <p class="showcase-caption"><span class="cap-range">01 — 05</span><span class="cap-slash">/</span><span class="cap-long">THE CHRISTMAS SPECIALS</span><span class="cap-short">THE CHRISTMAS COLLECTION</span></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer site-footer--welcome">`
+      <div class="footer-inner">
+        <p class="footer-brand">UMUSA&nbsp;&nbsp;/&nbsp;&nbsp;CHRISTMAS SPECIALS</p>
+        <p class="footer-meta">5 unique templates&nbsp;&nbsp;·&nbsp;&nbsp;Personalized photos&nbsp;&nbsp;·&nbsp;&nbsp;Ready to share</p>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================== STUDIO ============================== -->
+  <section class="screen" id="screen-studio" aria-label="Card studio">
+    <header class="site-header site-header--creator">
+      <div class="header-inner">
+        <div class="brand">
+          <a class="wordmark" href="#" data-go="welcome">UMUSA</a>
+          <span class="brand-sub">/&nbsp; HOLIDAY STUDIO</span>
+        </div>
+        <button class="pill" type="button" data-go="welcome">Start over</button>
+      </div>
+    </header>
+
+    <main class="creator">
+      <div class="wrap">
+        <div class="creator-intro">
+          <nav class="steps" aria-label="Progress">
+            <button class="pill pill--step" type="button" data-go="welcome">1 Welcome</button>
+            <span class="pill pill--step is-active" aria-current="step">2 Create</span>
+            <button class="pill pill--step" type="button" data-go="export">3 Share</button>
+          </nav>
+          <h1 class="page-title">Make it yours.</h1>
+          <p class="page-sub"><span class="only-desktop">Add your favorite photo, write a blessing, and select a desired look.</span><span class="only-mobile">Add your favorite photo, write a blessing, and choose a look.</span></p>
+        </div>
+
+        <div class="creator-body">
+          <section class="panel panel--preview" aria-label="Live card preview">
+            <div class="preview-head">
+              <p class="mono preview-label">LIVE PREVIEW</p>
+              <button class="pill preview-format" type="button" data-format-pill data-cycle-preview aria-label="Change preview card size">4:5 PORTRAIT</button>
+            </div>
+            <div class="preview-card" id="studio-mount"></div>
+            <p class="mono preview-caption" id="studio-caption">FESTIVE SPIRITS&nbsp;&nbsp;/&nbsp;&nbsp;TEMPLATE NO 5</p>
+          </section>
+
+          <form class="panel panel--form" id="studio-form" novalidate>
+            <p class="section-label">01 / PERSONALIZE</p>
+
+            <div class="upload-row">
+              <div class="upload-copy">
+                <p class="label">Your photo</p>
+                <p class="hint">JPG, PNG or HEIC · 10 MB max</p>
+              </div>
+              <label class="btn btn--ghost btn--photo">Replace photo<input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden></label>
+            </div>
+
+            <div class="zoom-row">
+              <span class="zoom-label">Zoom</span>
+              <input class="range" type="range" id="zoom" min="100" max="200" step="1" value="120" aria-label="Photo zoom">
+              <span class="mono zoom-value" id="zoom-value">120%</span>
+              <button type="button" class="link link--semi" id="recenter">Recenter</button>
+            </div>
+            <p class="hint hint--drag">Drag the photo in the preview to reposition it.</p>
+
+            <div class="field">
+              <div class="field-head">
+                <label class="label" for="name">Your name</label>
+                <span class="mono counter" id="name-count">18 / 24</span>
+              </div>
+              <input class="input" id="name" name="name" type="text" maxlength="24" value="The Adeyemi Family" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label class="label" for="blessing">Blessing</label>
+                <span class="mono counter" id="blessing-count">94 / 160</span>
+              </div>
+              <textarea class="input input--area" id="blessing" name="blessing" maxlength="160" rows="2">With blessings and prayers from Umusa, wishing you all a merry Christmas and a happy new year.</textarea>
+            </div>
+
+            <div class="chips" id="presets">
+              <button type="button" class="chip is-active" data-preset="umusa"><span class="only-desktop">Umusa blessing</span><span class="only-mobile">God’s blessing upon you</span></button>
+              <button type="button" class="chip" data-preset="peace">Peace &amp; joy</button>
+              <button type="button" class="chip only-desktop" data-preset="own">Write your own</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <p class="section-label section-label--templates">02 / CHOOSE A TEMPLATE</p>
+            <div class="template-grid" id="template-grid"></div>
+
+            <button type="button" class="btn btn--primary btn--review" data-go="export">Review &amp; export <span aria-hidden="true">→</span></button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer site-footer--creator">
+      <div class="footer-inner">
+        <p class="footer-kicker">EXPORT</p>
+        <p class="footer-meta footer-meta--sm">Umusa Christmas Studio</p>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============================== EXPORT ============================== -->
+  <section class="screen" id="screen-export" aria-label="Export and share">
+    <header class="site-header site-header--creator">
+      <div class="header-inner">
+        <div class="brand">
+          <a class="wordmark" href="#" data-go="welcome">UMUSA</a>
+          <span class="brand-sub">/&nbsp; HOLIDAY STUDIO</span>
+        </div>
+        <button class="pill" type="button" data-go="welcome">Start over</button>
+      </div>
+    </header>
+
+    <main class="creator creator--export">
+      <div class="wrap">
+        <div class="creator-intro">
+          <nav class="steps" aria-label="Progress">
+            <button class="pill pill--step" type="button" data-go="welcome">1 Welcome</button>
+            <button class="pill pill--step" type="button" data-go="studio">2 Create</button>
+            <span class="pill pill--step is-active" aria-current="step">3 Share</span>
+          </nav>
+          <h1 class="page-title">Ready to send some joy?</h1>
+          <p class="page-sub">Choose a size, then download or share your Christmas card.</p>
+        </div>
+
+        <div class="creator-body creator-body--export">
+          <section class="panel panel--preview panel--preview-export" aria-label="Card preview">
+            <div class="preview-head">
+              <p class="mono preview-label">CARD PREVIEW</p>
+              <button class="pill preview-format" type="button" data-format-pill data-cycle-export aria-label="Change preview card size">4:5 PORTRAIT</button>
+            </div>
+            <div class="preview-card" id="export-mount"></div>
+            <p class="mono preview-caption" id="export-caption">FESTIVE LIGHTS&nbsp;&nbsp;/&nbsp;&nbsp;TEMPLATE 05</p>
+          </section>
+
+          <section class="panel panel--export">
+            <p class="section-label">01 / PICK A SIZE</p>
+
+            <div class="formats" id="formats" role="radiogroup" aria-label="Card size">
+              <button type="button" class="format is-active" data-format-option="portrait" role="radio" aria-checked="true">
+                <span class="format-name"><span class="format-dot"></span>Portrait card</span>
+                <span class="mono format-size">1080 × 1350<span class="only-desktop">&nbsp;&nbsp;·&nbsp;&nbsp;4:5</span></span>
+              </button>
+              <button type="button" class="format" data-format-option="square" role="radio" aria-checked="false">
+                <span class="format-name"><span class="format-dot"></span>Square post</span>
+                <span class="mono format-size">1080 × 1080<span class="only-desktop">&nbsp;&nbsp;·&nbsp;&nbsp;1:1</span></span>
+              </button>
+              <button type="button" class="format" data-format-option="story" role="radio" aria-checked="false">
+                <span class="format-name"><span class="format-dot"></span>Story</span>
+                <span class="mono format-size">1080 × 1920<span class="only-desktop">&nbsp;&nbsp;·&nbsp;&nbsp;9:16</span></span>
+              </button>
+              <button type="button" class="format" data-format-option="landscape" role="radio" aria-checked="false">
+                <span class="format-name"><span class="format-dot"></span>Landscape banner</span>
+                <span class="mono format-size">1200 × 630<span class="only-desktop">&nbsp;&nbsp;·&nbsp;&nbsp;1.91:1</span></span>
+              </button>
+              <button type="button" class="format" data-format-option="hires" role="radio" aria-checked="false">
+                <span class="format-name"><span class="format-dot"></span>High-res share</span>
+                <span class="mono format-size">2160 × 2700<span class="only-desktop">&nbsp;&nbsp;·&nbsp;&nbsp;4:5</span></span>
+              </button>
+            </div>
+
+            <p class="section-label section-label--actions">02 / DOWNLOAD OR SHARE</p>
+            <div class="actions">
+              <button type="button" class="btn btn--primary btn--download" id="download">Download PNG</button>
+              <button type="button" class="btn btn--ghost btn--share" id="share">Share card</button>
+            </div>
+
+            <div class="export-links">
+              <button type="button" class="link link--strong" id="download-all">Download all (ZIP)</button>
+              <button type="button" class="link link--strong" id="video">Make a video</button>
+            </div>
+            <p class="note">If direct sharing isn’t supported, download the card and attach it yourself.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer site-footer--creator">
+      <div class="footer-inner">
+        <p class="footer-kicker">PREVIEW</p>
+        <p class="footer-meta footer-meta--sm">Umusa Christmas Studio</p>
+      </div>
+    </footer>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/html-to-image.js"></script>
+<script src="js/vendor/fflate.js"></script>
+<script src="js/vendor/anime.min.js"></script>
+<script src="js/snow.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
