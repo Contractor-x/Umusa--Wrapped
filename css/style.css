@@ -695,24 +695,26 @@ input,textarea{font:inherit;color:inherit}
   .site-footer{display:none}
 
   /* welcome */
-  .welcome-stage{aspect-ratio:auto;height:auto;container-type:inline-size;padding-bottom:0}
-  .welcome-copy{
-    position:relative;left:auto;top:auto;width:100%;max-width:390px;
-    margin:35px auto 0;padding:0 20px;gap:13px;align-items:center;text-align:center;
+  .welcome-stage{
+    aspect-ratio:auto;height:auto;container-type:inline-size;padding-bottom:0;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
   }
-  .eyebrow{gap:0;font-size:10px;line-height:20px;letter-spacing:1.4px;justify-content:center;color:var(--lavender-2)}
+  .welcome-copy{display:contents;text-align:center}
+  .eyebrow,.welcome-title,.welcome-note{max-width:min(350px,calc(100% - 40px))}
+  .eyebrow{gap:0;margin-top:16px;font-size:10px;line-height:20px;letter-spacing:1.4px;justify-content:center;color:var(--lavender-2)}
   .eyebrow-star,.eyebrow-text{display:none}
   .eyebrow-text-mobile{display:inline}
   .welcome-title{align-items:center}
   .welcome-title__script{font-size:44px;line-height:48px;letter-spacing:-1.9px}
   .welcome-title__gradient{font-size:40px;line-height:55px;letter-spacing:-1.8px}
-  .welcome-lede{font-size:14px;line-height:22px;max-width:100%}
-  .btn--welcome{height:50px;font-size:15px;max-width:350px}
+  .welcome-lede{font-size:14px;line-height:22px;max-width:min(350px,calc(100% - 40px))}
+  .btn--welcome{order:5;height:50px;font-size:15px;max-width:min(350px,calc(100% - 40px))}
   .btn--welcome span{font-size:14px}
-  .welcome-note{font-size:12px;line-height:19px}
+  .welcome-note{order:6;font-size:12px;line-height:19px}
   .showcase{
     position:relative;left:auto;top:auto;width:100%;max-width:390px;
-    aspect-ratio:390/386;margin:-17px auto 0;height:auto;
+    aspect-ratio:390/386;margin:0 auto;height:auto;order:4;
+    container-type:inline-size;
   }
   .orbit--1{left:11.282cqw;top:11.14cqw;width:77.436cqw;height:77.436cqw}
   .orbit--2{left:18.718cqw;top:18.653cqw;width:62.564cqw;height:62.564cqw}
@@ -788,6 +790,23 @@ input,textarea{font:inherit;color:inherit}
 
   .greet-mobile{display:inline}
   .greet-desktop{display:none}
+}
+
+/* Tablets and pads: keep the welcome page centred but give it room to breathe */
+@media (min-width:601px) and (max-width:900px){
+  .welcome-stage{gap:14px}
+  .eyebrow{
+    margin-top:24px;font-size:11px;line-height:22px;letter-spacing:1.6px;
+    max-width:calc(100% - 64px);
+  }
+  .welcome-title__script{font-size:54px;line-height:58px;letter-spacing:-2.2px}
+  .welcome-title__gradient{font-size:49px;line-height:64px;letter-spacing:-2px}
+  .welcome-lede{font-size:16px;line-height:26px;max-width:min(520px,calc(100% - 64px))}
+  .btn--welcome{height:56px;font-size:17px;max-width:360px}
+  .btn--welcome span{font-size:15px}
+  .welcome-note{font-size:13px;line-height:20px;max-width:calc(100% - 64px)}
+  .showcase{width:100%;max-width:480px;margin:2px auto 0}
+  .showcase-caption{font-size:10px;line-height:18px;letter-spacing:1.2px}
 }
 
 @media (max-width:380px){
