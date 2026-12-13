@@ -311,6 +311,7 @@
     });
     if (els.exportPanel) els.exportPanel.classList.toggle('is-story', spec.kind === 'story');
     els.exportCaption.textContent = t.exportName + '  /  TEMPLATE ' + String(t.n).padStart(2, '0');
+    scheduleCardWarm();
   }
 
   function renderHero() {
@@ -439,42 +440,80 @@
   }
 
   /* html-to-image cannot read the cross-origin Google Fonts stylesheet, so the
-     rasterizer would fall back to generic fonts. Fetch the CSS + font files
-     ourselves (Google Fonts allows CORS) and hand the inlined CSS over. */
+     rasterizer would fall back to generic fonts. Fetch only the families the
+     cards actually use (latin subset) and hand the inlined CSS over. Keeping
+     this small matters on iPads/Safari, where huge SVG data URLs can fail. */
+  var CARD_FONTS_URL = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@400&family=Cormorant+Garamond:ital,wght@1,600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;700&family=Mountains+of+Christmas:wght@700&family=Pinyon+Script&family=Space+Grotesk:wght@700&family=Space+Mono:wght@700&display=swap';
+
+  function fetchWithTimeout(url, ms) {
+    if (!window.fetch) return Promise.reject(new Error('fetch unavailable'));
+    var controller = window.AbortController ? new AbortController() : null;
+    var options = controller ? { signal: controller.signal } : {};
+    return new Promise(function (resolve, reject) {
+      var timer = window.setTimeout(function () {
+        if (controller) { try { controller.abort(); } catch (error) {} }
+        reject(new Error('Font request timed out'));
+      }, ms);
+      fetch(url, options).then(function (response) {
+        window.clearTimeout(timer);
+        resolve(response);
+      }, function (error) {
+        window.clearTimeout(timer);
+        reject(error);
+      });
+    });
+  }
+
   var fontEmbedPromise = null;
   function getFontEmbedCSS() {
     if (fontEmbedPromise) return fontEmbedPromise;
     fontEmbedPromise = (async function () {
-      var href = Array.prototype.map.call(
-        document.querySelectorAll('link[rel="stylesheet"]'),
-        function (link) { return link.href; }
-      ).filter(function (url) { return url && url.indexOf('fonts.googleapis.com/css2') !== -1; })[0];
-      if (!href) return '';
       try {
-        var css = await (await fetch(href)).text();
+        var css = await (await fetchWithTimeout(CARD_FONTS_URL, 9000)).text();
+        var blocks = css.match(/@font-face\s*\{[^}]*\}/g) || [];
+        // The cards only ever show latin copy; latin-ext files are dead weight.
+        blocks = blocks.filter(function (block) { return block.indexOf('U+0000-00FF') !== -1; });
+        var latin = blocks.join('\n');
+        if (!latin) return '';
         var urls = [];
-        css.replace(/url\((https:[^)]+)\)/g, function (match, url) { urls.push(url); return match; });
+        latin.replace(/url\((https:[^)]+)\)/g, function (match, url) { urls.push(url); return match; });
         var unique = urls.filter(function (url, index) { return urls.indexOf(url) === index; });
         var encoded = {};
         await Promise.all(unique.map(async function (url) {
           try {
-            var blob = await (await fetch(url)).blob();
+            var blob = await (await fetchWithTimeout(url, 9000)).blob();
             encoded[url] = await new Promise(function (resolve, reject) {
               var reader = new FileReader();
               reader.onload = function () { resolve(reader.result); };
               reader.onerror = reject;
               reader.readAsDataURL(blob);
             });
-          } catch (error) { encoded[url] = url; }
+          } catch (error) { /* leave this face out rather than break the export */ }
         }));
-        return css.replace(/url\((https:[^)]+)\)/g, function (match, url) {
-          return 'url(' + (encoded[url] || url) + ')';
+        var ready = blocks.filter(function (block) {
+          var complete = true;
+          block.replace(/url\((https:[^)]+)\)/g, function (match, url) {
+            if (!encoded[url]) complete = false;
+            return match;
+          });
+          return complete;
+        });
+        return ready.join('\n').replace(/url\((https:[^)]+)\)/g, function (match, url) {
+          return 'url(' + encoded[url] + ')';
         });
       } catch (error) {
         return '';
       }
     })();
     return fontEmbedPromise;
+  }
+
+  /* A stalled font/image request must never leave the buttons hanging. */
+  function settleWithin(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(function (resolve) { window.setTimeout(resolve, ms); })
+    ]);
   }
 
   async function makeCardBlob(template, formatKey) {
@@ -493,8 +532,8 @@
     document.body.appendChild(host);
 
     try {
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-      await waitForImages(host);
+      if (document.fonts && document.fonts.ready) await settleWithin(document.fonts.ready, 5000);
+      await settleWithin(waitForImages(host), 5000);
       var fontEmbedCSS = await getFontEmbedCSS();
       var options = {
         width: spec.w,
@@ -504,7 +543,24 @@
         backgroundColor: template.bg
       };
       if (fontEmbedCSS) options.fontEmbedCSS = fontEmbedCSS;
-      var blob = await htmlToImage.toBlob(card, options);
+      var render = function () {
+        return Promise.race([
+          htmlToImage.toBlob(card, options),
+          new Promise(function (resolve, reject) {
+            window.setTimeout(function () { reject(new Error('Rendering timed out')); }, 20000);
+          })
+        ]);
+      };
+      var blob;
+      try {
+        blob = await render();
+      } catch (error) {
+        // Safari can choke on very large embedded-font payloads. Retry with the
+        // browser's own fallbacks rather than leaving the user with nothing.
+        if (!options.fontEmbedCSS) throw error;
+        options.fontEmbedCSS = '';
+        blob = await render();
+      }
       if (!blob) throw new Error('The card could not be rendered.');
       return blob;
     } finally {
@@ -521,15 +577,99 @@
     return 'umusa-' + String(template.n).padStart(2, '0') + '-' + slug(template.label) + '-' + spec.w + 'x' + spec.h + '.png';
   }
 
-  function saveBlob(blob, filename) {
+  var isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  /* iOS blocks window.open once the click handler has awaited anything, so we
+     open the tab while the gesture is live and point it at the PNG later. */
+  function preopenTab() {
+    if (!isIOS) return null;
+    try {
+      var win = window.open('', '_blank');
+      if (win && win.document && win.document.body) {
+        win.document.title = 'Preparing your card…';
+        win.document.body.innerHTML = '<p style="font:16px/1.5 -apple-system,sans-serif;padding:32px;text-align:center;color:#2b2140">Preparing your card…</p>';
+      }
+      return win;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveBlob(blob, filename, preopened) {
     var url = URL.createObjectURL(blob);
+    if (preopened && !preopened.closed) {
+      preopened.location.href = url;
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+      return;
+    }
     var link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    if (isIOS) {
+      // iOS ignores the download attribute for blobs — open the PNG so it can
+      // be saved with a long-press (or the system share sheet).
+      link.target = '_blank';
+      link.rel = 'noopener';
+    }
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, isIOS ? 120000 : 5000);
+  }
+
+  /* Warm the PNG in the background so Download/Share react immediately (and
+     iOS keeps its user gesture when the share sheet opens). */
+  var cardCache = { key: '', blob: null, pendingKey: '', pending: null };
+  var warmTimer = null;
+
+  function cardCacheKey(template, formatKey) {
+    return [
+      template.id, formatKey, state.name, state.blessing, state.zoom,
+      state.panX, state.panY, state.photo.length, state.photo.slice(-24)
+    ].join('|');
+  }
+
+  function scheduleCardWarm() {
+    window.clearTimeout(warmTimer);
+    warmTimer = window.setTimeout(function () {
+      if (document.visibilityState === 'hidden') return;
+      if (state.screen !== 'export') return;
+      var template = TPL[state.template];
+      if (!template) return;
+      var key = cardCacheKey(template, state.format);
+      if (cardCache.key === key || cardCache.pendingKey === key) return;
+      cardCache.pendingKey = key;
+      cardCache.pending = makeCardBlob(template, state.format).then(function (blob) {
+        if (cardCache.pendingKey === key) {
+          cardCache.key = key;
+          cardCache.blob = blob;
+          cardCache.pending = null;
+          cardCache.pendingKey = '';
+        }
+        return blob;
+      }, function () {
+        if (cardCache.pendingKey === key) {
+          cardCache.pending = null;
+          cardCache.pendingKey = '';
+        }
+        return null;
+      });
+    }, 1400);
+  }
+
+  async function cardBlobForCurrent() {
+    var template = TPL[state.template];
+    var key = cardCacheKey(template, state.format);
+    if (cardCache.key === key && cardCache.blob) return cardCache.blob;
+    if (cardCache.pendingKey === key && cardCache.pending) {
+      var pendingBlob = await cardCache.pending;
+      if (pendingBlob) return pendingBlob;
+    }
+    var blob = await makeCardBlob(template, state.format);
+    cardCache.key = key;
+    cardCache.blob = blob;
+    return blob;
   }
 
   async function runBusy(button, busyLabel, task) {
@@ -546,37 +686,79 @@
 
   async function downloadCurrent() {
     var template = TPL[state.template];
+    var preopened = preopenTab();
     await runBusy(els.download, 'Preparing…', async function () {
       try {
-        var blob = await makeCardBlob(template, state.format);
-        saveBlob(blob, cardFilename(template, state.format));
-        toast('Your card is ready.');
+        var blob = await cardBlobForCurrent();
+        saveBlob(blob, cardFilename(template, state.format), preopened);
+        toast(isIOS && !preopened
+          ? 'Your card is ready. Long-press the image to save it.'
+          : 'Your card is ready.');
       } catch (error) {
+        if (preopened && !preopened.closed) preopened.close();
         console.error(error);
         toast('Sorry — the card could not be exported. Please try again.');
       }
     });
   }
 
+  /* Must be called synchronously from the tap for iOS/Safari to allow it. */
+  function shareBlob(blob, filename, preopened) {
+    var file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({
+        files: [file],
+        title: 'Umusa Christmas Card',
+        text: state.name + ' — with blessings and prayers from Umusa.'
+      }).then(function () {
+        if (preopened && !preopened.closed) preopened.close();
+        toast('Card shared.');
+      });
+    }
+    saveBlob(blob, filename, preopened);
+    toast('Sharing is not available here, so we downloaded the card instead.');
+    return Promise.resolve();
+  }
+
   async function shareCurrent() {
     var template = TPL[state.template];
+    var filename = cardFilename(template, state.format);
+    var key = cardCacheKey(template, state.format);
+
+    // Fast path: the PNG is already warm, so share fires inside the tap and
+    // Safari does not lose the user gesture.
+    if (cardCache.key === key && cardCache.blob) {
+      // Keep a tab ready: if the share sheet is unavailable the PNG still
+      // opens instead of being swallowed by the popup blocker.
+      var preopenedFast = preopenTab();
+      try {
+        await shareBlob(cardCache.blob, filename, preopenedFast);
+      } catch (error) {
+        if (error && error.name === 'AbortError') {
+          if (preopenedFast && !preopenedFast.closed) preopenedFast.close();
+          return;
+        }
+        console.error(error);
+        saveBlob(cardCache.blob, filename, preopenedFast);
+        toast('Sharing is not available here, so we downloaded the card instead.');
+      }
+      return;
+    }
+
+    var preopened = preopenTab();
     await runBusy(els.share, 'Preparing…', async function () {
       try {
-        var blob = await makeCardBlob(template, state.format);
-        var name = cardFilename(template, state.format);
-        var file = new File([blob], name, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: 'Umusa Christmas Card',
-            text: state.name + ' — with blessings and prayers from Umusa.'
-          });
-          toast('Card shared.');
-        } else {
-          saveBlob(blob, name);
-          toast('Sharing is not available here, so we downloaded the card instead.');
+        var blob = await cardBlobForCurrent();
+        if (isIOS) {
+          // The async render burns the tap's activation on iOS, so an opened
+          // PNG tab is the reliable path instead of a share sheet that fails.
+          saveBlob(blob, filename, preopened);
+          toast('Your card is ready. Long-press the image to save or share it.');
+          return;
         }
+        await shareBlob(blob, filename);
       } catch (error) {
+        if (preopened && !preopened.closed) preopened.close();
         if (error && error.name === 'AbortError') return;
         console.error(error);
         toast('Sorry — the card could not be shared. Please try the download button.');
@@ -587,6 +769,7 @@
   async function downloadAll() {
     if (!els.downloadAll || els.downloadAll.disabled) return;
     var original = els.downloadAll.textContent;
+    var preopened = preopenTab();
     els.downloadAll.disabled = true;
     els.downloadAll.textContent = 'Preparing 1 of 5…';
     try {
@@ -595,14 +778,17 @@
       for (var i = 0; i < TEMPLATES.length; i += 1) {
         var template = TEMPLATES[i];
         els.downloadAll.textContent = 'Preparing ' + (i + 1) + ' of 5…';
-        var blob = await makeCardBlob(template, state.format);
+        var blob = template.id === state.template
+          ? await cardBlobForCurrent()
+          : await makeCardBlob(template, state.format);
         files[cardFilename(template, state.format)] = new Uint8Array(await blob.arrayBuffer());
       }
       els.downloadAll.textContent = 'Making ZIP…';
       var zipped = fflate.zipSync(files, { level: 0 });
-      saveBlob(new Blob([zipped], { type: 'application/zip' }), 'umusa-christmas-cards-' + state.format + '-' + spec.w + 'x' + spec.h + '.zip');
+      saveBlob(new Blob([zipped], { type: 'application/zip' }), 'umusa-christmas-cards-' + state.format + '-' + spec.w + 'x' + spec.h + '.zip', preopened);
       toast('All five cards downloaded.');
     } catch (error) {
+      if (preopened && !preopened.closed) preopened.close();
       console.error(error);
       toast('Sorry — the cards could not be zipped. Please try one at a time.');
     } finally {
